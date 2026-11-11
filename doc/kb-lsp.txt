@@ -21,6 +21,11 @@ CONTENTS                                                      *kb-lsp-contents*
     the quickfix list. Same as `<leader>vrr`. Use to find every place a
     symbol is used across the project.
 
+`grR`                                                  *lsp-filtered-references*
+    Show references after excluding filenames containing the entered text.
+    Enter comma-separated, case-insensitive filename substrings (for example,
+    `Test`); an empty input keeps all references.
+
 `gri`                                                    *lsp-implementation*
     (Neovim default) Jump to the implementation of an interface or abstract
     method. Use in Java when you're on an interface method and want to see

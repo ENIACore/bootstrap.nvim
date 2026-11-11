@@ -134,6 +134,7 @@ kb-telescope-picker	kb-telescope.txt	/*kb-telescope-picker*
 lsp-code-action	kb-lsp.txt	/*lsp-code-action*
 lsp-codelens	kb-lsp.txt	/*lsp-codelens*
 lsp-definition	kb-lsp.txt	/*lsp-definition*
+lsp-filtered-references	kb-lsp.txt	/*lsp-filtered-references*
 lsp-format	kb-lsp.txt	/*lsp-format*
 lsp-gra	kb-lsp.txt	/*lsp-gra*
 lsp-grn	kb-lsp.txt	/*lsp-grn*
