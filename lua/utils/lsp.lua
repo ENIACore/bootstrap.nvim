@@ -1,47 +1,72 @@
 local M = {}
 
+local function split_lower(input)
+	local out = {}
+	for _, v in ipairs(vim.split(input or "", ",", { trimempty = true })) do
+		v = vim.trim(v):lower()
+		if v ~= "" then
+			table.insert(out, v)
+		end
+	end
+	return out
+end
+
+local function contains_any(text, needles)
+	for _, needle in ipairs(needles) do
+		if text:find(needle, 1, true) then
+			return true
+		end
+	end
+	return false
+end
+
 local function references_ignoring_filename()
-	vim.ui.input({ prompt = "Ignore file-name text (case-insensitive, comma-separated): " }, function(input)
-		if input == nil then
+	vim.ui.input({ prompt = "Ignore file-name text (case-insensitive, comma-separated): " }, function(names_input)
+		if names_input == nil then
 			return
 		end
 
-		local ignored_names = {}
-		for _, name in ipairs(vim.split(input, ",", { trimempty = true })) do
-			name = vim.trim(name):lower()
-			if name ~= "" then
-				table.insert(ignored_names, name)
+		vim.ui.input({
+			prompt = "Ignore file-path segments (case-insensitive, comma-separated; e.g. src/test/java): ",
+		}, function(paths_input)
+			if paths_input == nil then
+				return
 			end
-		end
 
-		vim.lsp.buf.references(nil, {
-			on_list = function(list)
-				local items = {}
-				for _, item in ipairs(list.items) do
-					local filename = vim.fs.basename(item.filename or ""):lower()
-					local ignored = false
-					for _, name in ipairs(ignored_names) do
-						if filename:find(name, 1, true) then
-							ignored = true
-							break
+			local ignored_names = split_lower(names_input)
+			local ignored_paths = {}
+			for _, p in ipairs(split_lower(paths_input)) do
+				p = p:gsub("^/+", ""):gsub("/+$", "")
+				if p ~= "" then
+					table.insert(ignored_paths, p)
+				end
+			end
+
+			vim.lsp.buf.references(nil, {
+				on_list = function(list)
+					local items = {}
+					for _, item in ipairs(list.items) do
+						local filename = (item.filename or ""):lower()
+						local dir = vim.fs.dirname(filename) .. "/"
+						if
+							not contains_any(vim.fs.basename(filename), ignored_names)
+							and not contains_any(dir, ignored_paths)
+						then
+							table.insert(items, item)
 						end
 					end
 
-					if not ignored then
-						table.insert(items, item)
+					if #items == 0 then
+						vim.notify("No references remain after filtering")
+						return
 					end
-				end
 
-				if #items == 0 then
-					vim.notify("No references remain after filename filtering")
-					return
-				end
-
-				list.items = items
-				vim.fn.setqflist({}, " ", list)
-				vim.cmd("botright copen")
-			end,
-		})
+					list.items = items
+					vim.fn.setqflist({}, " ", list)
+					vim.cmd("botright copen")
+				end,
+			})
+		end)
 	end)
 end
 
