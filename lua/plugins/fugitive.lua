@@ -25,7 +25,7 @@ return {
 					return
 				end
 
-				local ticket = branch:match("^([A-Z][A-Z][A-Z]?[A-Z]?%-[0-9][0-9][0-9]?[0-9]?)")
+				local ticket = branch:match("^([A-Z][A-Z][A-Z]?[A-Z]?%-[0-9][0-9][0-9]?[0-9]?[0-9]?[0-9]?)")
 				if not ticket or branch:sub(#ticket + 1, #ticket + 1):match("%d") then
 					return
 				end
